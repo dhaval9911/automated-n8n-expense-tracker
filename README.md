@@ -21,7 +21,7 @@ A personal finance tracker made of two pieces that share one Google Sheet as the
 
 1. **An n8n workflow** that runs a Telegram bot. You can log an expense in **two ways**:
    - **Talk to the bot** — just type a normal sentence like `450 Zomato dinner via UPI` any time you want. No command, no format to memorize.
-   - **SMS auto-capture (Android only)** — your phone forwards bank/UPI/credit-card SMS to n8n. Gemini reads the SMS, figures out the amount/account/date, and the bot pings you on Telegram with **📝 Add Detail** / **⏭ Skip** buttons — so a GPay payment or card swipe becomes its own reminder to log it.
+   - **SMS auto-capture (Android only)** — your phone forwards bank/UPI/credit-card SMS to n8n. A regex parser (no API call, no cost) extracts the amount/account/date for known bank formats; only SMS it can't confidently parse fall back to Gemini. Either way, the bot pings you on Telegram with **📝 Add Detail** / **⏭ Skip** buttons — so a GPay payment or card swipe becomes its own reminder to log it.
    - Plus `/report`, `/monthly`, `/yearly`, `/dashboard` commands, a daily 9pm reminder, and an automatic 1st-of-month summary.
 2. **A dashboard** — a single-file HTML app served by nginx in Docker, showing charts and breakdowns of the same sheet.
 
@@ -209,6 +209,12 @@ This is the longest part, but you only do it once. There are four things to crea
 8. **Disable battery optimization for MacroDroid**: `Settings → Apps → MacroDroid → Battery → Unrestricted` (exact wording varies by phone/Android version). Without this, Android may kill MacroDroid in the background and SMS forwarding will silently stop.
 9. **Test it**: wait for a real bank/UPI/credit-card SMS (or trigger the macro manually from within MacroDroid if it supports a test-run option). Check the n8n workflow's execution list to confirm it fired, and check Telegram for the **Add Detail / Skip** prompt.
 
+### How SMS parsing avoids an AI call on every message
+
+Once an SMS survives the keyword pre-filter, it goes through `🧮 Regex Parse SMS` first — a plain JavaScript Code node with regex patterns for our known banks (RBL, BOI, SBI) and cards (One Card, SBI Credit Card). If it confidently finds an amount, a debit signal, and a recognised payment method, it's saved straight to the `Pending` sheet — **zero API calls, instant**. Only SMS the regex can't confidently parse (an unfamiliar bank format, an odd wording) fall through to the Gemini branch as a fallback, so you're not paying for (or waiting on) an LLM call for every single transaction.
+
+If your bank isn't in the list, or SMS keep falling back to Gemini that you'd rather have parsed for free, open `🧮 Regex Parse SMS` in n8n and add a pattern to the `bankMap` / `creditCardMap` arrays near the top of the code.
+
 ---
 
 ## Using the bot day-to-day
@@ -244,7 +250,11 @@ Gemini reads the free-form text, works out the amount, category, and matches it 
 ## Architecture
 
 ```
-Phone SMS ──(MacroDroid, Android only)──▶ n8n Webhook ──▶ keyword filter ──▶ Gemini parse ──▶ Pending sheet
+Phone SMS ──(MacroDroid, Android only)──▶ n8n Webhook ──▶ keyword filter ──▶ regex parse ──(confident)──▶ Pending sheet
+                                                                                    │
+                                                                            (not confident)
+                                                                                    ▼
+                                                                              Gemini parse ──▶ Pending sheet
                                                                                                     │
                                                                                                     ▼
                                                                                       Telegram: Add Detail / Skip

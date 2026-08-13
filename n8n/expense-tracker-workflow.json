@@ -784,6 +784,65 @@
     },
     {
       "parameters": {
+        "jsCode": "// Regex-based SMS parser — NO LLM call. Handles the fixed templates used by our\n// known banks/cards. Only SMS that don't confidently match fall through to Gemini.\nconst sender = $json.sender;\nconst message = $json.message;\nconst receivedAt = $json.received_at;\nconst text = message;\nconst lower = text.toLowerCase();\n\n// ---- 1. Amount ----\n// Matches \"Rs.450.00\", \"Rs 450\", \"INR 1,234.50\", \"Rs.1,234\" etc.\nconst amountMatch = text.match(/(?:rs\\.?|inr)\\s*([\\d,]+(?:\\.\\d{1,2})?)/i);\nconst amount = amountMatch ? parseFloat(amountMatch[1].replace(/,/g, '')) : null;\n\n// ---- 2. Debit signal ----\nconst debitKeywords = ['debited', 'spent', 'paid', 'payment of', 'purchase', 'txn of', 'withdrawn', 'debit'];\nconst hasDebit = debitKeywords.some(k => lower.includes(k));\n\n// ---- 3. Payment method + detail ----\nlet paymentMethod = null;\nlet paymentDetail = null;\n\nconst creditCardMap = [\n  { match: /one\\s*card/i, name: 'One Card' },\n  { match: /sbi\\s*(credit\\s*)?card/i, name: 'SBI Credit Card' },\n];\nconst bankMap = [\n  { match: /\\brbl\\b/i, name: 'RBL' },\n  { match: /\\bboi\\b|bank of india/i, name: 'BOI' },\n  { match: /\\bsbi\\b|state bank/i, name: 'SBI' },\n];\n\nconst isCreditCardMsg = /credit card|\\bcc\\b/i.test(text) || creditCardMap.some(c => c.match.test(text));\nif (isCreditCardMsg) {\n  paymentMethod = 'Credit Card';\n  const matchedCard = creditCardMap.find(c => c.match.test(text));\n  paymentDetail = matchedCard ? matchedCard.name : 'Unknown Card';\n} else if (/upi|vpa|a\\/c/i.test(text)) {\n  paymentMethod = 'UPI';\n  const matchedBank = bankMap.find(b => b.match.test(text));\n  paymentDetail = matchedBank ? matchedBank.name : (sender || 'Unknown');\n}\n\n// ---- 4. Date & time ----\n// Matches \"on 13-08-26\", \"on 13/08/2026\", \"on 13-Aug-2026\"\nconst dateMatch = text.match(/on\\s+(\\d{1,2})[-\\/](\\d{1,2}|[A-Za-z]{3,})[-\\/](\\d{2,4})/i);\nconst timeMatch = text.match(/at\\s+(\\d{1,2}[:.]\\d{2}(?:[:.]\\d{2})?\\s*(?:am|pm)?)/i);\n\nconst monthNamesShort = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];\nconst now = new Date();\nlet day = now.getDate();\nlet monthNum = now.getMonth() + 1;\nlet year = now.getFullYear();\n\nif (dateMatch) {\n  day = parseInt(dateMatch[1], 10);\n  const rawMonth = dateMatch[2].toLowerCase();\n  if (/^\\d+$/.test(rawMonth)) {\n    monthNum = parseInt(rawMonth, 10);\n  } else {\n    const idx = monthNamesShort.indexOf(rawMonth.slice(0, 3));\n    if (idx !== -1) monthNum = idx + 1;\n  }\n  let rawYear = parseInt(dateMatch[3], 10);\n  year = rawYear < 100 ? 2000 + rawYear : rawYear;\n}\n\nconst monthName = new Date(year, monthNum - 1).toLocaleString('default', { month: 'long' });\nconst dateStr = String(day).padStart(2, '0');\n\n// ---- 5. Category guess (best-effort — user can override via Add Detail anyway) ----\nconst categoryMap = [\n  { match: /zomato|swiggy|restaurant|food/i, category: 'Food & Dining', subcategory: 'Restaurant', emoji: '🍽️' },\n  { match: /blinkit|zepto|bigbasket|grocery|instamart/i, category: 'Groceries', subcategory: 'Groceries', emoji: '🛒' },\n  { match: /amazon|flipkart|myntra/i, category: 'Shopping', subcategory: 'Online Shopping', emoji: '🛍️' },\n  { match: /uber|ola|rapido|petrol|fuel/i, category: 'Transportation', subcategory: 'Travel', emoji: '🚗' },\n  { match: /netflix|prime|hotstar|spotify/i, category: 'Subscriptions', subcategory: 'Streaming', emoji: '📱' },\n];\nconst matchedCat = categoryMap.find(c => c.match.test(text));\nconst category = matchedCat ? matchedCat.category : 'Other';\nconst subcategory = matchedCat ? matchedCat.subcategory : 'Other';\nconst emoji = matchedCat ? matchedCat.emoji : '💰';\n\n// ---- 6. Confidence gate ----\n// Only skip Gemini when we're sure: a real debit keyword, a real amount, and a\n// recognised payment method. Anything shakier goes to the Gemini fallback branch.\nconst confident = hasDebit && amount !== null && amount > 0 && paymentMethod !== null;\n\nreturn [{\n  json: {\n    confident,\n    sender,\n    message,\n    received_at: receivedAt,\n    amount,\n    payment_method: paymentMethod || 'UPI',\n    payment_detail: paymentDetail || 'Unknown',\n    category,\n    subcategory,\n    emoji,\n    date: dateStr,\n    month: monthName,\n    year,\n    month_num: monthNum,\n    day,\n    time: timeMatch ? timeMatch[1] : ''\n  }\n}];"
+      },
+      "id": "9f4b6c7d-8e9f-4a0b-2c3d-4e5f6a7b8c30",
+      "name": "🧮 Regex Parse SMS",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -880,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "regex-confident",
+              "leftValue": "={{ $json.confident }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0a5c7d8e-9f0a-4b1c-3d4e-5f6a7b8c9d31",
+      "name": "🔀 Regex Parse Confident?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -656,
+        1200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Regex parse was confident — build the final pending-expense object without ever calling Gemini\nconst d = $json;\nconst id = `pend_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;\n\nreturn [{\n  json: {\n    id,\n    amount: d.amount,\n    payment_method: d.payment_method,\n    payment_detail: d.payment_detail,\n    category: d.category,\n    subcategory: d.subcategory,\n    emoji: d.emoji,\n    date: d.date,\n    month: d.month,\n    year: d.year,\n    month_num: d.month_num,\n    day: d.day,\n    time: d.time,\n    timestamp: new Date().toISOString(),\n    chat_id: 'YOUR_TELEGRAM_CHAT_ID',\n    sender: d.sender,\n    raw_message: d.message,\n    status: 'pending_detail',\n    telegram_message_id: ''\n  }\n}];"
+      },
+      "id": "1b6d8e9f-0a1b-4c2d-4e5f-6a7b8c9d0e32",
+      "name": "⚙️ Finalize Regex Pending",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -432,
+        1200
+      ]
+    },
+    {
+      "parameters": {
         "modelName": "models/gemini-3-flash-preview",
         "options": {}
       },
@@ -1685,12 +1744,52 @@
       "main": [
         [
           {
-            "node": "📝 SMS Parse Prompt",
+            "node": "🧮 Regex Parse SMS",
             "type": "main",
             "index": 0
           }
         ],
         []
+      ]
+    },
+    "🧮 Regex Parse SMS": {
+      "main": [
+        [
+          {
+            "node": "🔀 Regex Parse Confident?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔀 Regex Parse Confident?": {
+      "main": [
+        [
+          {
+            "node": "⚙️ Finalize Regex Pending",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "📝 SMS Parse Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⚙️ Finalize Regex Pending": {
+      "main": [
+        [
+          {
+            "node": "📊 Save Pending Expense",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "🤖 Gemini — Parse SMS": {
