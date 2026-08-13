@@ -1,0 +1,1924 @@
+{
+  "name": "💰 Monthly Expense Tracker — Telegram + Gemini + SMS Auto-Capture",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "id": "7a716288-640b-4660-8dde-a73a3defd381",
+      "name": "📱 Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -976,
+        208
+      ],
+      "webhookId": "4818246c-d0c0-473d-b85d-35396b54a5d0",
+      "credentials": {
+        "telegramApi": {
+          "id": "vcSGObbidR4LKi3F",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "check-command",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "/start",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "918b7858-ec90-412c-9988-781d76f099e1",
+      "name": "🔀 Message Router",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -704,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('📱 Telegram Trigger').item.json.message.chat.id }}",
+        "text": "👋 *Welcome to your Expense Tracker!*\n\n📝 To log an expense, send a message in this format:\n\n`<amount> <description> via <payment method>`\n\n*Examples:*\n• `450 Zomato dinner via UPI`\n• `2500 Amazon purchase via HDFC Credit Card`\n• `150 Auto ride via UPI`\n• `8000 Flight ticket via ICICI Credit Card`\n\n📲 Your SMS are now auto-captured too! Whenever you spend via GPay/Credit Card, I'll ping you here — just tap *Add Detail* or *Skip*.\n\n📊 Commands:\n• /report — Current month summary\n• /monthly — Pick any month to view\n• /yearly — Full year overview\n• /dashboard — Get dashboard link\n• /help — Show this message again\n\n_Start tracking your expenses now!_ 💪",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "bca7b509-13bb-4411-8442-af0408340878",
+      "name": "👋 Send Welcome",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -96,
+        -48
+      ],
+      "webhookId": "0747aeba-f883-4d5b-a45c-2b6fdc097885",
+      "credentials": {
+        "telegramApi": {
+          "id": "vcSGObbidR4LKi3F",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "check-report",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "/report",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            },
+            {
+              "id": "check-monthly",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "/monthly",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            },
+            {
+              "id": "check-yearly",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "/yearly",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            },
+            {
+              "id": "check-dashboard",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "/dashboard",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "6a9e9f87-af5c-4b57-8f89-30b92c5dd6ed",
+      "name": "🔍 Check Command Type",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -560,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3-flash-preview",
+        "options": {}
+      },
+      "id": "9b31867a-3832-4d0e-b683-fe0a9be4aaf0",
+      "name": "🤖 Gemini — Categorize Expense",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        1040
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "uYFWZLjMbUVKA7tq",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a smart expense categorizer for an Indian user. Analyze the expense message and return a JSON object ONLY (no markdown, no explanation).\n\nExpense message: \"{{ $('📱 Telegram Trigger').item.json.message.text }}\"\nDate: {{ $now.format('DD') }}\nTime: {{ $now.format('hh:mm:ss a') }}\n\nExtract and return this JSON:\n{\n  \"amount\": <number, INR amount>,\n  \"description\": \"<cleaned description of what was purchased>\",\n  \"payment_method\": \"<UPI or Credit Card>\",\n  \"payment_detail\": \"<bank/app name e.g. GPay, PhonePe, HDFC Credit Card, ICICI Credit Card>\",\n  \"category\": \"<one of: Food & Dining, Groceries, Shopping, Transportation, Entertainment, Bills & Utilities, Health & Medical, Travel, Education, Subscriptions, Personal Care, Home & Family, Investments, Other>\",\n  \"subcategory\": \"<specific subcategory e.g. Restaurant, Uber/Ola, Amazon, etc.>\",\n  \"emoji\": \"<single relevant emoji for the category>\",\n  \"date\": \"{{ $now.format('DD') }}\",\n  \"month\": \"{{ $now.format('MMMM') }}\",\n  \"year\": {{ $now.year }},\n  \"month_num\": {{ $now.month }},\n  \"day\": {{ $now.day }},\n  \"timestamp\": \"{{ $now.toISO() }}\",\n  \"chat_id\": \"{{ $('📱 Telegram Trigger').item.json.message.chat.id }}\"\n}\n\nRules:\n- amount must be a number (no currency symbol)\n- If payment method mentions UPI, GPay, PhonePe, Paytm → payment_method = \"UPI <Bank account>\"\n- If payment method mentions credit card, CC → payment_method = \"<Credit Card Name>\"\n- Below Are the accounts and credit cards i have \n  - Bank Accounts - RBL, BOI, SBI\n  - Mentioned Bank Account name after UPI should be in -> payment_detail (i.e - RBL UPI, UPI RBL then  RBL > payment_detail , UPI > payment_method)\n  - Credit Cards - \"One Card\",\"SBI Credit Card\"\n   - Mentioned Credit Card Name after CC > payment_detail (i.e - One Card CC --- One Card > payment_detail , CC > Payment Method - Credit Card)\n- Be smart about Indian context (Zomato=Food, Blinkit=Groceries, Ola/Uber=Transportation, Petrol, Bike Repair.)\n- If there is Salad in the message create category salad.\n- If date is explicitly mentioned in the message then change the date same as from the message\n- Treat Each Payment Method expesense as individual object.",
+        "needsFallback": true,
+        "messages": {
+          "messageValues": []
+        }
+      },
+      "id": "9d1e7818-6ddb-4470-a56d-e8b8f42d51f3",
+      "name": "📝 Gemini Prompt",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        -288,
+        784
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "notesInFlow": true,
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "notes": "Retried "
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse Gemini response and clean up\nconst rawText = $input.first().json.text || $input.first().json.response || '';\nconst rawMessage = $('📱 Telegram Trigger').item.json.message.text;\nconst chatId = $('📱 Telegram Trigger').item.json.message.chat.id;\n\nlet parsed;\ntry {\n  const cleaned = rawText.replace(/```json\\n?/g, '').replace(/```\\n?/g, '').trim();\n  parsed = JSON.parse(cleaned);\n} catch(e) {\n  const amountMatch = rawText.match(/(\\d+(?:\\.\\d{1,2})?)/);\n  parsed = {\n    amount: amountMatch ? parseFloat(amountMatch[1]) : 0,\n    description: 'Unknown expense',\n    payment_method: 'UPI',\n    payment_detail: 'Unknown',\n    category: 'Other',\n    subcategory: 'Other',\n    emoji: '💰',\n    date: new Date().toISOString().split('T')[0],\n    month: new Date().toLocaleString('default', { month: 'long' }),\n    year: new Date().getFullYear(),\n    month_num: new Date().getMonth() + 1,\n    day: new Date().getDate(),\n    timestamp: new Date().toISOString(),\n    chat_id: chatId\n  };\n}\n\n// Normalise to array so single and multi-expense messages are handled the same way\nconst expenses = Array.isArray(parsed) ? parsed : [parsed];\n\nreturn expenses.map((expenseData, i) => {\n  expenseData.id = `exp_${Date.now()}_${i}_${Math.random().toString(36).substr(2, 9)}`;\n  expenseData.raw_message = rawMessage;\n  return { json: expenseData };\n});"
+      },
+      "id": "e57ff2ec-8678-425e-9b65-8ff3f11d3ea7",
+      "name": "⚙️ Parse Gemini Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        32,
+        784
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Expenses",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "id": "="
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "amount",
+              "displayName": "amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payment_method",
+              "displayName": "payment_method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payment_detail",
+              "displayName": "payment_detail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "subcategory",
+              "displayName": "subcategory",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "emoji",
+              "displayName": "emoji",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "month",
+              "displayName": "month",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "year",
+              "displayName": "year",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "month_num",
+              "displayName": "month_num",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "day",
+              "displayName": "day",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "raw_message",
+              "displayName": "raw_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "8226de9b-c890-42e2-88c7-e5b9448e48a4",
+      "name": "📊 Save to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        224,
+        768
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "ZalJTsG4zrHQjL3k",
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('📱 Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=✅ *Expense Logged!*\n\n{{ $('⚙️ Parse Gemini Response').item.json.emoji }} *{{ $('⚙️ Parse Gemini Response').item.json.description }}*\n\n💰 Amount: *₹{{ $('⚙️ Parse Gemini Response').item.json.amount }}*\n🏷️ Category: *{{ $('⚙️ Parse Gemini Response').item.json.category }}*\n📂 Subcategory: {{ $('⚙️ Parse Gemini Response').item.json.subcategory }}\n💳 Payment: {{ $('⚙️ Parse Gemini Response').item.json.payment_method }} — {{ $('⚙️ Parse Gemini Response').item.json.payment_detail }}\n📅 Date: {{ $('⚙️ Parse Gemini Response').item.json.date }}\n\n_Keep tracking to build your financial picture!_ 📈",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "fcc60931-80e3-48cc-8157-120bc945fa67",
+      "name": "✅ Confirm Expense",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        432,
+        768
+      ],
+      "webhookId": "d047449e-cea7-4c98-941d-ecfc1ac0a9bc",
+      "credentials": {
+        "telegramApi": {
+          "id": "vcSGObbidR4LKi3F",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Expenses",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "08261c0b-d4fb-49a3-8323-fd3ddc0e6338",
+      "name": "📖 Read All Expenses",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        -96,
+        384
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "ZalJTsG4zrHQjL3k",
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Summarize expenses for current month\nconst allExpenses = $input.all().map(item => item.json);\nconst now = new Date();\nconst currentMonth = now.getMonth() + 1;\nconst currentYear = now.getFullYear();\nconst monthName = now.toLocaleString('default', { month: 'long' });\n\nconst commandText = $('📱 Telegram Trigger').item.json.message.text || '';\n\nlet targetMonth = currentMonth;\nlet targetYear = currentYear;\nlet targetMonthName = monthName;\n\n// Parse /monthly YYYY-MM if provided\nif (commandText.includes('/monthly') && commandText.length > 8) {\n  const parts = commandText.split(' ');\n  if (parts[1]) {\n    const [y, m] = parts[1].split('-');\n    if (y && m) {\n      targetYear = parseInt(y);\n      targetMonth = parseInt(m);\n      targetMonthName = new Date(targetYear, targetMonth - 1).toLocaleString('default', { month: 'long' });\n    }\n  }\n}\n\nconst filtered = allExpenses.filter(e => {\n  return parseInt(e.Month_Num) === targetMonth && parseInt(e.Year) === targetYear;\n});\n\nconst total = filtered.reduce((sum, e) => sum + parseFloat(e.Amount || 0), 0);\n\n// Category breakdown\nconst byCat = {};\nfiltered.forEach(e => {\n  const cat = e.Category || 'Other';\n  byCat[cat] = (byCat[cat] || 0) + parseFloat(e.Amount || 0);\n});\n\n// Payment method breakdown\nconst byPayment = {};\nfiltered.forEach(e => {\n  const pm = e.Payment_Method || 'Unknown';\n  byPayment[pm] = (byPayment[pm] || 0) + parseFloat(e.Amount || 0);\n});\n\n// Sort categories by amount desc\nconst sortedCats = Object.entries(byCat)\n  .sort((a, b) => b[1] - a[1])\n  .map(([cat, amt]) => ({ category: cat, amount: amt, pct: ((amt/total)*100).toFixed(1) }));\n\nconst catEmojis = {\n  'Food & Dining': '🍽️',\n  'Groceries': '🛒',\n  'Shopping': '🛍️',\n  'Transportation': '🚗',\n  'Entertainment': '🎬',\n  'Bills & Utilities': '⚡',\n  'Health & Medical': '🏥',\n  'Travel': '✈️',\n  'Education': '📚',\n  'Subscriptions': '📱',\n  'Personal Care': '💆',\n  'Home & Family': '🏠',\n  'Investments': '📈',\n  'Other': '💰'\n};\n\nlet catLines = sortedCats.map(c => {\n  const emoji = catEmojis[c.category] || '💰';\n  const bar = '█'.repeat(Math.round(parseFloat(c.pct)/10)).padEnd(10, '░');\n  return `${emoji} ${c.category}\\n   ${bar} ₹${c.amount.toLocaleString('en-IN')} (${c.pct}%)`;\n}).join('\\n');\n\nconst upiTotal = byPayment['UPI'] || 0;\nconst ccTotal = byPayment['Credit Card'] || 0;\n\nreturn [{\n  json: {\n    report: `📊 *${targetMonthName} ${targetYear} — Expense Report*\\n\\n💰 *Total Spent: ₹${total.toLocaleString('en-IN')}*\\n📝 Transactions: ${filtered.length}\\n\\n*By Category:*\\n${catLines}\\n\\n*By Payment:*\\n💸 UPI: ₹${upiTotal.toLocaleString('en-IN')}\\n💳 Credit Card: ₹${ccTotal.toLocaleString('en-IN')}\\n\\n_Use /yearly for annual summary_ 📅`,\n    data: JSON.stringify({ expenses: filtered, summary: { total, byCat, byPayment, month: targetMonthName, year: targetYear } })\n  }\n}];"
+      },
+      "id": "723799a9-3a25-4dd1-83ea-24cebd4c2ed2",
+      "name": "📈 Build Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('📱 Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.report }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "53d3e94c-0a7d-4b46-bedf-20720b9be027",
+      "name": "📤 Send Report",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        368,
+        384
+      ],
+      "webhookId": "16dc3396-27fe-4070-8e07-bf110bab3222",
+      "credentials": {
+        "telegramApi": {
+          "id": "vcSGObbidR4LKi3F",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Expenses",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "56998c78-e970-4d32-a7b1-070b0506f206",
+      "name": "📖 Read for Yearly",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        -96,
+        176
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "ZalJTsG4zrHQjL3k",
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const allExpenses = $input.all().map(item => item.json);\nconst currentYear = new Date().getFullYear();\nconst yearExpenses = allExpenses.filter(e => parseInt(e.Year) === currentYear);\n\nconst monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];\nconst byMonth = {};\nmonthNames.forEach((m, i) => byMonth[i+1] = 0);\n\nyearExpenses.forEach(e => {\n  const mn = parseInt(e.Month_Num);\n  byMonth[mn] = (byMonth[mn] || 0) + parseFloat(e.Amount || 0);\n});\n\nconst total = yearExpenses.reduce((s, e) => s + parseFloat(e.Amount || 0), 0);\nconst avgMonthly = total / 12;\n\nconst byCat = {};\nyearExpenses.forEach(e => {\n  const cat = e.Category || 'Other';\n  byCat[cat] = (byCat[cat] || 0) + parseFloat(e.Amount || 0);\n});\n\nconst topCats = Object.entries(byCat).sort((a,b) => b[1]-a[1]).slice(0, 5);\n\nlet monthLines = Object.entries(byMonth)\n  .filter(([m, a]) => a > 0)\n  .map(([m, a]) => `  ${monthNames[parseInt(m)-1]}: ₹${a.toLocaleString('en-IN')}`)\n  .join('\\n');\n\nlet catLines = topCats.map(([c, a]) => `  • ${c}: ₹${a.toLocaleString('en-IN')}`).join('\\n');\n\nreturn [{\n  json: {\n    report: `📅 *${currentYear} — Annual Expense Summary*\\n\\n💰 *Total: ₹${total.toLocaleString('en-IN')}*\\n📊 Monthly Avg: ₹${Math.round(avgMonthly).toLocaleString('en-IN')}\\n📝 Total Transactions: ${yearExpenses.length}\\n\\n*Monthly Breakdown:*\\n${monthLines || 'No data yet'}\\n\\n*Top 5 Categories:*\\n${catLines || 'No data yet'}\\n\\n_Use /monthly YYYY-MM for detailed month view_ 🔍`\n  }\n}];"
+      },
+      "id": "0ee13e68-395e-4c2f-a8db-36209bfef349",
+      "name": "📅 Build Yearly Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('📱 Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.report }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "1cf23c80-10ba-4f85-be73-25e5545ae3f8",
+      "name": "📤 Send Yearly",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        384,
+        160
+      ],
+      "webhookId": "a68f5319-eb79-480c-8f71-aaba56f8efc5",
+      "credentials": {
+        "telegramApi": {
+          "id": "vcSGObbidR4LKi3F",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('📱 Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=🔗 *Your Expense Dashboard*\n\nOpen your full dashboard here:\n`https://expenses.dc-home.space`\n\n_The dashboard shows all your expenses with charts, category breakdowns, and monthly/yearly views._ 📊",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "637e6390-87c7-4055-bf1e-2f0fe6f89e8e",
+      "name": "🔗 Send Dashboard Link",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -176,
+        576
+      ],
+      "webhookId": "232c0d9c-5f1e-4d76-ab63-f4b4c3e742c3",
+      "credentials": {
+        "telegramApi": {
+          "id": "vcSGObbidR4LKi3F",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 21
+            }
+          ]
+        }
+      },
+      "id": "a2831ca0-844d-45db-9e3e-bacd2c9791dd",
+      "name": "⏰ Daily Reminder (9PM)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1168,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=💡 *Daily Expense Reminder*\n\nHey! Don't forget to log today's expenses 📝\n\nJust send me:\n`<amount> <what you bought> via <UPI/Credit Card>`\n\n*Example:*\n`350 Lunch at office via UPI`\n`1200 Shoes via HDFC Credit Card`\n\n_Every rupee tracked is a step toward financial clarity!_ 💰",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "a7a8a1d1-2912-41d4-bd1a-571e07ce0d39",
+      "name": "📬 Send Daily Reminder",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -944,
+        864
+      ],
+      "webhookId": "a72dfdab-9616-4f4f-8943-3ab0c13e9e9b",
+      "credentials": {
+        "telegramApi": {
+          "id": "vcSGObbidR4LKi3F",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "db34b686-9b84-4e52-9bbf-8397ca978bc0",
+      "name": "📅 Monthly Summary (1st of Month)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1344,
+        1088
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Monthly",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "6bf5fc66-5b16-41e4-9936-6becd95d6b2b",
+      "name": "📖 Read for Monthly Summary",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        -1120,
+        1088
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "ZalJTsG4zrHQjL3k",
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build last month's auto summary\nconst allExpenses = $input.all().map(item => item.json);\nconst now = new Date();\nnow.setMonth(now.getMonth() - 1);\nconst lastMonth = now.getMonth() + 1;\nconst lastYear = now.getFullYear();\nconst lastMonthName = now.toLocaleString('default', { month: 'long' });\n\nconst filtered = allExpenses.filter(e => \n  parseInt(e.Month_Num) === lastMonth && parseInt(e.Year) === lastYear\n);\n\nconst total = filtered.reduce((s, e) => s + parseFloat(e.Amount || 0), 0);\nconst byCat = {};\nfiltered.forEach(e => {\n  const cat = e.Category || 'Other';\n  byCat[cat] = (byCat[cat] || 0) + parseFloat(e.Amount || 0);\n});\n\nconst topCat = Object.entries(byCat).sort((a,b) => b[1]-a[1])[0];\nconst byPayment = {};\nfiltered.forEach(e => {\n  byPayment[e.Payment_Method || 'Unknown'] = (byPayment[e.Payment_Method || 'Unknown'] || 0) + parseFloat(e.Amount || 0);\n});\n\nlet catLines = Object.entries(byCat)\n  .sort((a,b) => b[1]-a[1])\n  .map(([c, a]) => `  • ${c}: ₹${a.toLocaleString('en-IN')}`)\n  .join('\\n');\n\nreturn [{\n  json: {\n    summary: `📅 *${lastMonthName} ${lastYear} — Monthly Wrap*\\n\\n💰 *Total Spent: ₹${total.toLocaleString('en-IN')}*\\n📝 Transactions: ${filtered.length}\\n🏆 Top Category: ${topCat ? topCat[0] + ' (₹' + topCat[1].toLocaleString('en-IN') + ')' : 'N/A'}\\n\\n*Category Breakdown:*\\n${catLines || 'No expenses logged'}\\n\\n*Payment Split:*\\n💸 UPI: ₹${(byPayment['UPI'] || 0).toLocaleString('en-IN')}\\n💳 Credit Card: ₹${(byPayment['Credit Card'] || 0).toLocaleString('en-IN')}\\n\\nNew month, new start! Keep tracking 🚀`\n  }\n}];"
+      },
+      "id": "0621fe71-67a3-46a0-972b-e301e93a515f",
+      "name": "🧮 Build Auto Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -896,
+        1088
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.summary }}",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "d2223813-0756-47cd-bbef-d0415db5c3c1",
+      "name": "📤 Send Auto Summary",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -672,
+        1088
+      ],
+      "webhookId": "529d7e45-ffc6-4f2d-9ef8-0c3bc9479ba0",
+      "credentials": {
+        "telegramApi": {
+          "id": "vcSGObbidR4LKi3F",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite-preview",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -32,
+        1072
+      ],
+      "id": "5fd7cc58-1d6b-4d16-8cda-954dd728cc86",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "uYFWZLjMbUVKA7tq",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sms-expense",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "8f2c1a4d-6b3e-4c7a-9d21-5e3a1b7c9f02",
+      "name": "📩 SMS Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1344,
+        1360
+      ],
+      "webhookId": "8f2c1a4d-6b3e-4c7a-9d21-5e3a1b7c9f02"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalize incoming SMS webhook payload and pre-filter obvious non-spend SMS\nconst body = $json.body || $json;\nconst sender = (body.sender || body.from || '').toString();\nconst message = (body.message || body.text || body.sms_body || '').toString();\nconst receivedAt = body.timestamp || body.received_at || new Date().toISOString();\n\nconst text = message.toLowerCase();\n\nconst otpKeywords = ['otp', 'one time password'];\nconst promoKeywords = ['promo', 'offer', 'reward point', 'cashback', 'statement', 'due date', 'minimum due'];\nconst debitKeywords = ['debited', 'spent', 'paid', 'payment of', 'purchase', 'txn', 'transaction of', 'debit', 'withdrawn', 'sent rs', 'sent inr'];\n\nconst hasOtp = otpKeywords.some(k => text.includes(k));\nconst hasPromo = promoKeywords.some(k => text.includes(k));\nconst hasDebit = debitKeywords.some(k => text.includes(k));\n// Only treat \"credited\" as a pure incoming-money alert when there's no debit signal at all —\n// debit/transfer SMS often say \"...debited... and credited to a/c XXXX\" for the destination account\nconst isCreditOnly = text.includes('credited') && !hasDebit;\n\nconst isDebitSpend = hasDebit && !hasOtp && !hasPromo && !isCreditOnly;\n\nreturn [{\n  json: {\n    sender,\n    message,\n    received_at: receivedAt,\n    is_debit_spend: isDebitSpend\n  }\n}];"
+      },
+      "id": "3b6e1f2a-7c4d-4e8b-9a12-4d5e6f7a8b01",
+      "name": "⚙️ Normalize & Filter SMS",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1104,
+        1360
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "is-debit",
+              "leftValue": "={{ $json.is_debit_spend }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5c8d2e3f-4a5b-4c6d-8e9f-0a1b2c3d4e02",
+      "name": "🔀 Is Debit Spend?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -880,
+        1360
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3-flash-preview",
+        "options": {}
+      },
+      "id": "6d9e3f4a-5b6c-4d7e-9f0a-1b2c3d4e5f03",
+      "name": "🤖 Gemini — Parse SMS",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -656,
+        1520
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "uYFWZLjMbUVKA7tq",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert at parsing Indian bank/UPI/credit-card transaction SMS. Analyze the SMS below and return ONLY a JSON object (no markdown, no explanation).\n\nSMS from: \"{{ $json.sender }}\"\nSMS text: \"{{ $json.message }}\"\nReceived at: {{ $json.received_at }}\nToday's date context: {{ $now.format('DD') }} {{ $now.format('MMMM') }} {{ $now.year }}\n\nExtract and return this JSON:\n{\n  \"amount\": <number, INR amount debited/spent>,\n  \"payment_method\": \"<UPI or Credit Card>\",\n  \"payment_detail\": \"<bank/card name>\",\n  \"merchant\": \"<merchant/payee name if mentioned in the SMS, else empty string>\",\n  \"category\": \"<best guess: one of Food & Dining, Groceries, Shopping, Transportation, Entertainment, Bills & Utilities, Health & Medical, Travel, Education, Subscriptions, Personal Care, Home & Family, Investments, Other>\",\n  \"subcategory\": \"<specific subcategory>\",\n  \"emoji\": \"<single relevant emoji for the category>\",\n  \"date\": \"<DD, from SMS if present else {{ $now.format('DD') }}>\",\n  \"month\": \"<Month name, from SMS if present else {{ $now.format('MMMM') }}>\",\n  \"year\": <year, from SMS if present else {{ $now.year }}>,\n  \"month_num\": <1-12>,\n  \"day\": <1-31>,\n  \"time\": \"<HH:mm if present in SMS, else empty string>\",\n  \"is_valid_transaction\": <true/false — false if this SMS is not actually a debit/spend (e.g. it's an OTP, balance alert, credit, refund)>\n}\n\nRules:\n- amount must be a plain number, no currency symbols or commas\n- Below are the accounts and credit cards I have:\n  - Bank Accounts: RBL, BOI, SBI\n  - Credit Cards: \"One Card\", \"SBI Credit Card\"\n  - If the SMS mentions a bank account debited via UPI, payment_method = \"UPI\", payment_detail = matching bank name (RBL/BOI/SBI), or the bank name shown in the SMS if none of the above match\n  - If the SMS mentions a credit card, payment_method = \"Credit Card\", payment_detail = matching card name (\"One Card\"/\"SBI Credit Card\"), or the card name/last 4 digits shown in the SMS\n- Be smart about Indian merchant context (Zomato/Swiggy=Food, Blinkit/Zepto=Groceries, Ola/Uber=Transportation, fuel pumps=Transportation)\n- If you cannot confidently find an amount, set is_valid_transaction to false",
+        "needsFallback": true,
+        "messages": {
+          "messageValues": []
+        }
+      },
+      "id": "7e0f4a5b-6c7d-4e8f-0a1b-2c3d4e5f6a04",
+      "name": "📝 SMS Parse Prompt",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        -656,
+        1360
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse Gemini's SMS-parsing response, validate, and build the pending-expense object\nconst raw = $input.first().json.text || $input.first().json.response || '';\nconst sender = $('⚙️ Normalize & Filter SMS').item.json.sender;\nconst message = $('⚙️ Normalize & Filter SMS').item.json.message;\n\nlet parsed;\ntry {\n  const cleaned = raw.replace(/```json\\n?/g, '').replace(/```\\n?/g, '').trim();\n  parsed = JSON.parse(cleaned);\n} catch (e) {\n  return [];\n}\n\nif (!parsed.is_valid_transaction || !parsed.amount || parsed.amount <= 0) {\n  return [];\n}\n\nconst now = new Date();\nconst id = `pend_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;\n\nreturn [{\n  json: {\n    id,\n    amount: parsed.amount,\n    payment_method: parsed.payment_method || 'UPI',\n    payment_detail: parsed.payment_detail || 'Unknown',\n    category: parsed.category || 'Other',\n    subcategory: parsed.subcategory || 'Other',\n    emoji: parsed.emoji || '💰',\n    date: parsed.date || String(now.getDate()).padStart(2, '0'),\n    month: parsed.month || now.toLocaleString('default', { month: 'long' }),\n    year: parsed.year || now.getFullYear(),\n    month_num: parsed.month_num || (now.getMonth() + 1),\n    day: parsed.day || now.getDate(),\n    time: parsed.time || '',\n    timestamp: now.toISOString(),\n    chat_id: 'YOUR_TELEGRAM_CHAT_ID',\n    sender,\n    raw_message: message,\n    status: 'pending_detail',\n    telegram_message_id: ''\n  }\n}];"
+      },
+      "id": "8f1a5b6c-7d8e-4f9a-1b2c-3d4e5f6a7b05",
+      "name": "⚙️ Parse SMS Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        1360
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Pending",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "id": "="
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            { "id": "id", "displayName": "id", "required": false, "defaultMatch": true, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "amount", "displayName": "amount", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "payment_method", "displayName": "payment_method", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "payment_detail", "displayName": "payment_detail", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "category", "displayName": "category", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "subcategory", "displayName": "subcategory", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "emoji", "displayName": "emoji", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "date", "displayName": "date", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "month", "displayName": "month", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "year", "displayName": "year", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "month_num", "displayName": "month_num", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "day", "displayName": "day", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "time", "displayName": "time", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "timestamp", "displayName": "timestamp", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "chat_id", "displayName": "chat_id", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "sender", "displayName": "sender", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "raw_message", "displayName": "raw_message", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "status", "displayName": "status", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "telegram_message_id", "displayName": "telegram_message_id", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "9a2b6c7d-8e9f-4a0b-2c3d-4e5f6a7b8c06",
+      "name": "📊 Save Pending Expense",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        -192,
+        1360
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "ZalJTsG4zrHQjL3k",
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "=💳 *New transaction detected!*\n\n{{ $json.emoji }} *₹{{ $json.amount }}* via {{ $json.payment_method }} — {{ $json.payment_detail }}\n📅 {{ $json.date }} {{ $json.month }} {{ $json.year }}{{ $json.time ? ' at ' + $json.time : '' }}\n🏷️ Guessed category: {{ $json.category }} ({{ $json.subcategory }})\n\n_What was this expense for?_",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "📝 Add Detail",
+                    "additionalFields": {
+                      "callback_data": "=detail:{{ $json.id }}"
+                    }
+                  },
+                  {
+                    "text": "⏭ Skip",
+                    "additionalFields": {
+                      "callback_data": "=skip:{{ $json.id }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "0b3c7d8e-9f0a-4b1c-3d4e-5f6a7b8c9d07",
+      "name": "📲 Send SMS Expense Prompt",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        32,
+        1360
+      ],
+      "webhookId": "1b3c7d8e-9f0a-4b1c-3d4e-5f6a7b8c9d17",
+      "credentials": {
+        "telegramApi": {
+          "id": "vcSGObbidR4LKi3F",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Pending",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('⚙️ Parse SMS Response').item.json.id }}",
+            "telegram_message_id": "={{ $json.message_id }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "1c4d8e9f-0a1b-4c2d-4e5f-6a7b8c9d0e08",
+      "name": "📊 Save Telegram Message ID",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        256,
+        1360
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "ZalJTsG4zrHQjL3k",
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "is-callback",
+              "leftValue": "={{ $json.callback_query ? true : false }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2d5e9f0a-1b2c-4d3e-5f6a-7b8c9d0e1f09",
+      "name": "🔀 Update Type Router",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -848,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse the Telegram button press (callback_query) into action + pending expense id\nconst cb = $json.callback_query;\nconst data = (cb.data || '').toString();\nconst [action, id] = data.split(':');\n\nreturn [{\n  json: {\n    action,\n    id,\n    chat_id: cb.message.chat.id,\n    message_id: cb.message.message_id,\n    original_text: cb.message.text,\n    callback_query_id: cb.id\n  }\n}];"
+      },
+      "id": "3e6f0a1b-2c3d-4e4f-6a7b-8c9d0e1f2a10",
+      "name": "⚙️ Parse Callback Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -608,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "callback",
+        "operation": "answerQuery",
+        "queryId": "={{ $json.callback_query_id }}"
+      },
+      "id": "4f7a1b2c-3d4e-4f5a-7b8c-9d0e1f2a3b11",
+      "name": "📞 Answer Callback Query",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -384,
+        200
+      ],
+      "webhookId": "4f7a1b2c-3d4e-4f5a-7b8c-9d0e1f2a3b21",
+      "credentials": {
+        "telegramApi": {
+          "id": "vcSGObbidR4LKi3F",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "is-skip",
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "skip",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5a8b2c3d-4e5f-4a6b-8c9d-0e1f2a3b4c12",
+      "name": "🔀 Skip or Detail?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -384,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Pending",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "status": "skipped"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "6b9c3d4e-5f6a-4b7c-9d0e-1f2a3b4c5d13",
+      "name": "📊 Mark Pending Skipped",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        -160,
+        -40
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "ZalJTsG4zrHQjL3k",
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "editMessageText",
+        "chatId": "={{ $('⚙️ Parse Callback Data').item.json.chat_id }}",
+        "messageId": "={{ $('⚙️ Parse Callback Data').item.json.message_id }}",
+        "text": "=⏭️ *Skipped* — not logged.",
+        "replyMarkup": "none",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "7c0d4e5f-6a7b-4c8d-0e1f-2a3b4c5d6e14",
+      "name": "✏️ Edit Msg — Skipped",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        64,
+        -40
+      ],
+      "webhookId": "7c0d4e5f-6a7b-4c8d-0e1f-2a3b4c5d6e24",
+      "credentials": {
+        "telegramApi": {
+          "id": "vcSGObbidR4LKi3F",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Pending",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "status": "awaiting_detail"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "8d1e5f6a-7b8c-4d9e-1f2a-3b4c5d6e7f15",
+      "name": "📊 Mark Pending Awaiting Detail",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        -160,
+        200
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "ZalJTsG4zrHQjL3k",
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "editMessageText",
+        "chatId": "={{ $('⚙️ Parse Callback Data').item.json.chat_id }}",
+        "messageId": "={{ $('⚙️ Parse Callback Data').item.json.message_id }}",
+        "text": "={{ $('⚙️ Parse Callback Data').item.json.original_text }}\n\n✍️ *Reply to this chat with what this expense was for.*",
+        "replyMarkup": "none",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "9e2f6a7b-8c9d-4e0f-2a3b-4c5d6e7f8a16",
+      "name": "✏️ Edit Msg — Ask Detail",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        64,
+        200
+      ],
+      "webhookId": "9e2f6a7b-8c9d-4e0f-2a3b-4c5d6e7f8a26",
+      "credentials": {
+        "telegramApi": {
+          "id": "vcSGObbidR4LKi3F",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Pending",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "0f3a7b8c-9d0e-4f1a-3b4c-5d6e7f8a9b17",
+      "name": "🔎 Read Pending Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        -608,
+        -140
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "ZalJTsG4zrHQjL3k",
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Find the most recent \"awaiting_detail\" pending expense for this chat\nconst rows = $input.all().map(i => i.json);\nconst chatId = String($('📱 Telegram Trigger').item.json.message.chat.id);\n\nconst matches = rows.filter(r => String(r.chat_id) === chatId && r.status === 'awaiting_detail');\nmatches.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));\n\nconst match = matches[0];\n\nreturn [{\n  json: {\n    found: !!match,\n    pending: match || null\n  }\n}];"
+      },
+      "id": "1a4b8c9d-0e1f-4a2b-4c5d-6e7f8a9b0c18",
+      "name": "⚙️ Find Pending For Chat",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -384,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "has-pending",
+              "leftValue": "={{ $json.found }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2b5c9d0e-1f2a-4b3c-5d6e-7f8a9b0c1d19",
+      "name": "🔀 Has Pending Detail?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Combine the parsed SMS data with the user's typed description into a final Expenses row\nconst pending = $json.pending;\nconst description = $('📱 Telegram Trigger').item.json.message.text;\n\nreturn [{\n  json: {\n    id: `exp_sms_${pending.id}`,\n    amount: pending.amount,\n    description: description,\n    payment_method: pending.payment_method,\n    payment_detail: pending.payment_detail,\n    category: pending.category,\n    subcategory: pending.subcategory,\n    emoji: pending.emoji,\n    date: pending.date,\n    month: pending.month,\n    year: pending.year,\n    month_num: pending.month_num,\n    day: pending.day,\n    timestamp: pending.timestamp,\n    chat_id: pending.chat_id,\n    raw_message: `[SMS] ${pending.raw_message}`\n  }\n}];"
+      },
+      "id": "3c6d0e1f-2a3b-4c4d-6e7f-8a9b0c1d2e20",
+      "name": "⚙️ Build Final Expense From SMS",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        64,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Expenses",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "id": "="
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            { "id": "amount", "displayName": "amount", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "description", "displayName": "description", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "payment_method", "displayName": "payment_method", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "payment_detail", "displayName": "payment_detail", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "category", "displayName": "category", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "subcategory", "displayName": "subcategory", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "emoji", "displayName": "emoji", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "date", "displayName": "date", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "month", "displayName": "month", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "year", "displayName": "year", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "month_num", "displayName": "month_num", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "day", "displayName": "day", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "timestamp", "displayName": "timestamp", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "chat_id", "displayName": "chat_id", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
+            { "id": "id", "displayName": "id", "required": false, "defaultMatch": true, "display": true, "type": "string", "canBeUsedToMatch": true, "removed": false },
+            { "id": "raw_message", "displayName": "raw_message", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "4d7e1f2a-3b4c-4d5e-7f8a-9b0c1d2e3f21",
+      "name": "📊 Save SMS Expense to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        288,
+        -280
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "ZalJTsG4zrHQjL3k",
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Pending",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('⚙️ Find Pending For Chat').item.json.pending.id }}",
+            "status": "confirmed"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "5e8f2a3b-4c5d-4e6f-8a9b-0c1d2e3f4a22",
+      "name": "📊 Mark Pending Confirmed",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.4,
+      "position": [
+        512,
+        -280
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "ZalJTsG4zrHQjL3k",
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('⚙️ Build Final Expense From SMS').item.json.chat_id }}",
+        "text": "=✅ *Expense Logged!*\n\n{{ $('⚙️ Build Final Expense From SMS').item.json.emoji }} *{{ $('⚙️ Build Final Expense From SMS').item.json.description }}*\n\n💰 Amount: *₹{{ $('⚙️ Build Final Expense From SMS').item.json.amount }}*\n🏷️ Category: *{{ $('⚙️ Build Final Expense From SMS').item.json.category }}*\n💳 Payment: {{ $('⚙️ Build Final Expense From SMS').item.json.payment_method }} — {{ $('⚙️ Build Final Expense From SMS').item.json.payment_detail }}\n📅 Date: {{ $('⚙️ Build Final Expense From SMS').item.json.date }}\n\n_Logged from your SMS 📩_",
+        "additionalFields": {
+          "parse_mode": "Markdown"
+        }
+      },
+      "id": "6f9a3b4c-5d6e-4f7a-9b0c-1d2e3f4a5b23",
+      "name": "✅ Confirm SMS Expense",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        736,
+        -280
+      ],
+      "webhookId": "6f9a3b4c-5d6e-4f7a-9b0c-1d2e3f4a5b33",
+      "credentials": {
+        "telegramApi": {
+          "id": "vcSGObbidR4LKi3F",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "📱 Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "🔀 Update Type Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔀 Message Router": {
+      "main": [
+        [
+          {
+            "node": "👋 Send Welcome",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "🔍 Check Command Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔍 Check Command Type": {
+      "main": [
+        [
+          {
+            "node": "📖 Read All Expenses",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "📖 Read for Yearly",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "🔗 Send Dashboard Link",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "📝 Gemini Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📝 Gemini Prompt": {
+      "main": [
+        [
+          {
+            "node": "⚙️ Parse Gemini Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⚙️ Parse Gemini Response": {
+      "main": [
+        [
+          {
+            "node": "📊 Save to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📊 Save to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "✅ Confirm Expense",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📖 Read All Expenses": {
+      "main": [
+        [
+          {
+            "node": "📈 Build Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📈 Build Report": {
+      "main": [
+        [
+          {
+            "node": "📤 Send Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📖 Read for Yearly": {
+      "main": [
+        [
+          {
+            "node": "📅 Build Yearly Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📅 Build Yearly Report": {
+      "main": [
+        [
+          {
+            "node": "📤 Send Yearly",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⏰ Daily Reminder (9PM)": {
+      "main": [
+        [
+          {
+            "node": "📬 Send Daily Reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📅 Monthly Summary (1st of Month)": {
+      "main": [
+        [
+          {
+            "node": "📖 Read for Monthly Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📖 Read for Monthly Summary": {
+      "main": [
+        [
+          {
+            "node": "🧮 Build Auto Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🧮 Build Auto Summary": {
+      "main": [
+        [
+          {
+            "node": "📤 Send Auto Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🤖 Gemini — Categorize Expense": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "📝 Gemini Prompt",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "📝 Gemini Prompt",
+            "type": "ai_languageModel",
+            "index": 1
+          },
+          {
+            "node": "📝 SMS Parse Prompt",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "📩 SMS Webhook": {
+      "main": [
+        [
+          {
+            "node": "⚙️ Normalize & Filter SMS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⚙️ Normalize & Filter SMS": {
+      "main": [
+        [
+          {
+            "node": "🔀 Is Debit Spend?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔀 Is Debit Spend?": {
+      "main": [
+        [
+          {
+            "node": "📝 SMS Parse Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "🤖 Gemini — Parse SMS": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "📝 SMS Parse Prompt",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📝 SMS Parse Prompt": {
+      "main": [
+        [
+          {
+            "node": "⚙️ Parse SMS Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⚙️ Parse SMS Response": {
+      "main": [
+        [
+          {
+            "node": "📊 Save Pending Expense",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📊 Save Pending Expense": {
+      "main": [
+        [
+          {
+            "node": "📲 Send SMS Expense Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📲 Send SMS Expense Prompt": {
+      "main": [
+        [
+          {
+            "node": "📊 Save Telegram Message ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔀 Update Type Router": {
+      "main": [
+        [
+          {
+            "node": "⚙️ Parse Callback Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "🔎 Read Pending Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⚙️ Parse Callback Data": {
+      "main": [
+        [
+          {
+            "node": "📞 Answer Callback Query",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "🔀 Skip or Detail?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔀 Skip or Detail?": {
+      "main": [
+        [
+          {
+            "node": "📊 Mark Pending Skipped",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "📊 Mark Pending Awaiting Detail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📊 Mark Pending Skipped": {
+      "main": [
+        [
+          {
+            "node": "✏️ Edit Msg — Skipped",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📊 Mark Pending Awaiting Detail": {
+      "main": [
+        [
+          {
+            "node": "✏️ Edit Msg — Ask Detail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔎 Read Pending Sheet": {
+      "main": [
+        [
+          {
+            "node": "⚙️ Find Pending For Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⚙️ Find Pending For Chat": {
+      "main": [
+        [
+          {
+            "node": "🔀 Has Pending Detail?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔀 Has Pending Detail?": {
+      "main": [
+        [
+          {
+            "node": "⚙️ Build Final Expense From SMS",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "🔀 Message Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⚙️ Build Final Expense From SMS": {
+      "main": [
+        [
+          {
+            "node": "📊 Save SMS Expense to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📊 Save SMS Expense to Sheet": {
+      "main": [
+        [
+          {
+            "node": "📊 Mark Pending Confirmed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📊 Mark Pending Confirmed": {
+      "main": [
+        [
+          {
+            "node": "✅ Confirm SMS Expense",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": [
+    {
+      "name": "expense-tracker"
+    },
+    {
+      "name": "gemini-ai"
+    },
+    {
+      "name": "telegram-bot"
+    },
+    {
+      "name": "finance"
+    },
+    {
+      "name": "sms-automation"
+    }
+  ]
+}
