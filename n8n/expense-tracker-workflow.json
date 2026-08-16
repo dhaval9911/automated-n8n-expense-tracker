@@ -17,13 +17,7 @@
         -976,
         208
       ],
-      "webhookId": "4818246c-d0c0-473d-b85d-35396b54a5d0",
-      "credentials": {
-        "telegramApi": {
-          "id": "vcSGObbidR4LKi3F",
-          "name": "Telegram account"
-        }
-      }
+      "webhookId": "4818246c-d0c0-473d-b85d-35396b54a5d0"
     },
     {
       "parameters": {
@@ -74,13 +68,7 @@
         -96,
         -48
       ],
-      "webhookId": "0747aeba-f883-4d5b-a45c-2b6fdc097885",
-      "credentials": {
-        "telegramApi": {
-          "id": "vcSGObbidR4LKi3F",
-          "name": "Telegram account"
-        }
-      }
+      "webhookId": "0747aeba-f883-4d5b-a45c-2b6fdc097885"
     },
     {
       "parameters": {
@@ -154,13 +142,7 @@
       "position": [
         -208,
         1040
-      ],
-      "credentials": {
-        "googlePalmApi": {
-          "id": "uYFWZLjMbUVKA7tq",
-          "name": "Google Gemini(PaLM) Api account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -380,13 +362,7 @@
       "position": [
         224,
         768
-      ],
-      "credentials": {
-        "googleApi": {
-          "id": "ZalJTsG4zrHQjL3k",
-          "name": "Google Service Account account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -404,13 +380,7 @@
         432,
         768
       ],
-      "webhookId": "d047449e-cea7-4c98-941d-ecfc1ac0a9bc",
-      "credentials": {
-        "telegramApi": {
-          "id": "vcSGObbidR4LKi3F",
-          "name": "Telegram account"
-        }
-      }
+      "webhookId": "d047449e-cea7-4c98-941d-ecfc1ac0a9bc"
     },
     {
       "parameters": {
@@ -434,13 +404,7 @@
       "position": [
         -96,
         384
-      ],
-      "credentials": {
-        "googleApi": {
-          "id": "ZalJTsG4zrHQjL3k",
-          "name": "Google Service Account account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -471,13 +435,7 @@
         368,
         384
       ],
-      "webhookId": "16dc3396-27fe-4070-8e07-bf110bab3222",
-      "credentials": {
-        "telegramApi": {
-          "id": "vcSGObbidR4LKi3F",
-          "name": "Telegram account"
-        }
-      }
+      "webhookId": "16dc3396-27fe-4070-8e07-bf110bab3222"
     },
     {
       "parameters": {
@@ -501,13 +459,7 @@
       "position": [
         -96,
         176
-      ],
-      "credentials": {
-        "googleApi": {
-          "id": "ZalJTsG4zrHQjL3k",
-          "name": "Google Service Account account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -538,13 +490,7 @@
         384,
         160
       ],
-      "webhookId": "a68f5319-eb79-480c-8f71-aaba56f8efc5",
-      "credentials": {
-        "telegramApi": {
-          "id": "vcSGObbidR4LKi3F",
-          "name": "Telegram account"
-        }
-      }
+      "webhookId": "a68f5319-eb79-480c-8f71-aaba56f8efc5"
     },
     {
       "parameters": {
@@ -562,13 +508,7 @@
         -176,
         576
       ],
-      "webhookId": "232c0d9c-5f1e-4d76-ab63-f4b4c3e742c3",
-      "credentials": {
-        "telegramApi": {
-          "id": "vcSGObbidR4LKi3F",
-          "name": "Telegram account"
-        }
-      }
+      "webhookId": "232c0d9c-5f1e-4d76-ab63-f4b4c3e742c3"
     },
     {
       "parameters": {
@@ -605,13 +545,7 @@
         -944,
         864
       ],
-      "webhookId": "a72dfdab-9616-4f4f-8943-3ab0c13e9e9b",
-      "credentials": {
-        "telegramApi": {
-          "id": "vcSGObbidR4LKi3F",
-          "name": "Telegram account"
-        }
-      }
+      "webhookId": "a72dfdab-9616-4f4f-8943-3ab0c13e9e9b"
     },
     {
       "parameters": {
@@ -654,13 +588,7 @@
       "position": [
         -1120,
         1088
-      ],
-      "credentials": {
-        "googleApi": {
-          "id": "ZalJTsG4zrHQjL3k",
-          "name": "Google Service Account account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -691,13 +619,7 @@
         -672,
         1088
       ],
-      "webhookId": "529d7e45-ffc6-4f2d-9ef8-0c3bc9479ba0",
-      "credentials": {
-        "telegramApi": {
-          "id": "vcSGObbidR4LKi3F",
-          "name": "Telegram account"
-        }
-      }
+      "webhookId": "529d7e45-ffc6-4f2d-9ef8-0c3bc9479ba0"
     },
     {
       "parameters": {
@@ -711,13 +633,7 @@
         1072
       ],
       "id": "5fd7cc58-1d6b-4d16-8cda-954dd728cc86",
-      "name": "Google Gemini Chat Model",
-      "credentials": {
-        "googlePalmApi": {
-          "id": "uYFWZLjMbUVKA7tq",
-          "name": "Google Gemini(PaLM) Api account"
-        }
-      }
+      "name": "Google Gemini Chat Model"
     },
     {
       "parameters": {
@@ -853,13 +769,7 @@
       "position": [
         -656,
         1520
-      ],
-      "credentials": {
-        "googlePalmApi": {
-          "id": "uYFWZLjMbUVKA7tq",
-          "name": "Google Gemini(PaLM) Api account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -917,25 +827,177 @@
             "id"
           ],
           "schema": [
-            { "id": "id", "displayName": "id", "required": false, "defaultMatch": true, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "amount", "displayName": "amount", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "payment_method", "displayName": "payment_method", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "payment_detail", "displayName": "payment_detail", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "category", "displayName": "category", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "subcategory", "displayName": "subcategory", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "emoji", "displayName": "emoji", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "date", "displayName": "date", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "month", "displayName": "month", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "year", "displayName": "year", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "month_num", "displayName": "month_num", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "day", "displayName": "day", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "time", "displayName": "time", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "timestamp", "displayName": "timestamp", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "chat_id", "displayName": "chat_id", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "sender", "displayName": "sender", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "raw_message", "displayName": "raw_message", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "status", "displayName": "status", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "telegram_message_id", "displayName": "telegram_message_id", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "amount",
+              "displayName": "amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payment_method",
+              "displayName": "payment_method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payment_detail",
+              "displayName": "payment_detail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "subcategory",
+              "displayName": "subcategory",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "emoji",
+              "displayName": "emoji",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "month",
+              "displayName": "month",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "year",
+              "displayName": "year",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "month_num",
+              "displayName": "month_num",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "day",
+              "displayName": "day",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "time",
+              "displayName": "time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sender",
+              "displayName": "sender",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "raw_message",
+              "displayName": "raw_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "telegram_message_id",
+              "displayName": "telegram_message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
           ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
@@ -949,13 +1011,7 @@
       "position": [
         -192,
         1360
-      ],
-      "credentials": {
-        "googleApi": {
-          "id": "ZalJTsG4zrHQjL3k",
-          "name": "Google Service Account account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -996,13 +1052,7 @@
         32,
         1360
       ],
-      "webhookId": "1b3c7d8e-9f0a-4b1c-3d4e-5f6a7b8c9d17",
-      "credentials": {
-        "telegramApi": {
-          "id": "vcSGObbidR4LKi3F",
-          "name": "Telegram account"
-        }
-      }
+      "webhookId": "1b3c7d8e-9f0a-4b1c-3d4e-5f6a7b8c9d17"
     },
     {
       "parameters": {
@@ -1040,13 +1090,7 @@
       "position": [
         256,
         1360
-      ],
-      "credentials": {
-        "googleApi": {
-          "id": "ZalJTsG4zrHQjL3k",
-          "name": "Google Service Account account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -1108,13 +1152,7 @@
         -384,
         200
       ],
-      "webhookId": "4f7a1b2c-3d4e-4f5a-7b8c-9d0e1f2a3b21",
-      "credentials": {
-        "telegramApi": {
-          "id": "vcSGObbidR4LKi3F",
-          "name": "Telegram account"
-        }
-      }
+      "webhookId": "4f7a1b2c-3d4e-4f5a-7b8c-9d0e1f2a3b21"
     },
     {
       "parameters": {
@@ -1185,13 +1223,7 @@
       "position": [
         -160,
         -40
-      ],
-      "credentials": {
-        "googleApi": {
-          "id": "ZalJTsG4zrHQjL3k",
-          "name": "Google Service Account account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -1213,13 +1245,7 @@
         64,
         -40
       ],
-      "webhookId": "7c0d4e5f-6a7b-4c8d-0e1f-2a3b4c5d6e24",
-      "credentials": {
-        "telegramApi": {
-          "id": "vcSGObbidR4LKi3F",
-          "name": "Telegram account"
-        }
-      }
+      "webhookId": "7c0d4e5f-6a7b-4c8d-0e1f-2a3b4c5d6e24"
     },
     {
       "parameters": {
@@ -1257,13 +1283,7 @@
       "position": [
         -160,
         200
-      ],
-      "credentials": {
-        "googleApi": {
-          "id": "ZalJTsG4zrHQjL3k",
-          "name": "Google Service Account account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -1285,13 +1305,7 @@
         64,
         200
       ],
-      "webhookId": "9e2f6a7b-8c9d-4e0f-2a3b-4c5d6e7f8a26",
-      "credentials": {
-        "telegramApi": {
-          "id": "vcSGObbidR4LKi3F",
-          "name": "Telegram account"
-        }
-      }
+      "webhookId": "9e2f6a7b-8c9d-4e0f-2a3b-4c5d6e7f8a26"
     },
     {
       "parameters": {
@@ -1315,13 +1329,7 @@
       "position": [
         -608,
         -140
-      ],
-      "credentials": {
-        "googleApi": {
-          "id": "ZalJTsG4zrHQjL3k",
-          "name": "Google Service Account account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -1405,22 +1413,151 @@
             "id"
           ],
           "schema": [
-            { "id": "amount", "displayName": "amount", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "description", "displayName": "description", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "payment_method", "displayName": "payment_method", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "payment_detail", "displayName": "payment_detail", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "category", "displayName": "category", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "subcategory", "displayName": "subcategory", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "emoji", "displayName": "emoji", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "date", "displayName": "date", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "month", "displayName": "month", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "year", "displayName": "year", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "month_num", "displayName": "month_num", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "day", "displayName": "day", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "timestamp", "displayName": "timestamp", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "chat_id", "displayName": "chat_id", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true },
-            { "id": "id", "displayName": "id", "required": false, "defaultMatch": true, "display": true, "type": "string", "canBeUsedToMatch": true, "removed": false },
-            { "id": "raw_message", "displayName": "raw_message", "required": false, "defaultMatch": false, "display": true, "type": "string", "canBeUsedToMatch": true }
+            {
+              "id": "amount",
+              "displayName": "amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payment_method",
+              "displayName": "payment_method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "payment_detail",
+              "displayName": "payment_detail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "subcategory",
+              "displayName": "subcategory",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "emoji",
+              "displayName": "emoji",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "month",
+              "displayName": "month",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "year",
+              "displayName": "year",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "month_num",
+              "displayName": "month_num",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "day",
+              "displayName": "day",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "raw_message",
+              "displayName": "raw_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
           ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
@@ -1434,13 +1571,7 @@
       "position": [
         288,
         -280
-      ],
-      "credentials": {
-        "googleApi": {
-          "id": "ZalJTsG4zrHQjL3k",
-          "name": "Google Service Account account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -1478,13 +1609,7 @@
       "position": [
         512,
         -280
-      ],
-      "credentials": {
-        "googleApi": {
-          "id": "ZalJTsG4zrHQjL3k",
-          "name": "Google Service Account account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -1502,13 +1627,7 @@
         736,
         -280
       ],
-      "webhookId": "6f9a3b4c-5d6e-4f7a-9b0c-1d2e3f4a5b33",
-      "credentials": {
-        "telegramApi": {
-          "id": "vcSGObbidR4LKi3F",
-          "name": "Telegram account"
-        }
-      }
+      "webhookId": "6f9a3b4c-5d6e-4f7a-9b0c-1d2e3f4a5b33"
     }
   ],
   "pinData": {},

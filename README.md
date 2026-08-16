@@ -148,10 +148,11 @@ This is the longest part, but you only do it once. There are four things to crea
 
    (You can also do this per-node inside the n8n UI after importing, but a text-editor find & replace is far faster since the Sheet ID alone appears 11 times.)
 3. In n8n: **Workflows → Import from File** → select your edited JSON.
-4. Attach credentials on the relevant nodes:
+4. **Every node that needs a credential will show up with none attached** — this is intentional. n8n credentials live in each instance's own encrypted vault and are never included in exported workflow JSON, so there's nothing to strip from *the actual secret* — but the workflow JSON published here has also had every node's internal credential *reference* (the `id`/`name` pointer n8n normally exports, which only resolves on the original instance) removed, specifically so nothing stale or confusing carries over when you import it into a different n8n instance. Attach your own on each:
    - Every **Telegram** node → create/select a **Telegram API** credential using the bot token from Part 1.
    - Every **Google Sheets** node → create/select a **Google Service Account** credential using the JSON key file from Part 2, Step C.
    - The two **Google Gemini** model nodes → create/select a **Google Gemini (PaLM) API** credential. Get a free API key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
+   - n8n can usually apply one credential to every node of the same type in one go: select all the Telegram nodes (or Sheets, or Gemini) on the canvas, then set the credential on any one of them.
 5. Toggle the workflow **Active** (top-right switch).
 6. Test it: send `/start` to your bot in Telegram — you should get the welcome message back.
 
