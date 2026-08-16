@@ -32,15 +32,16 @@ This README is written for someone setting this up from scratch — every extern
 ## Table of contents
 
 1. [⚠️ Secrets — read this first](#️-secrets--read-this-first)
-2. [Repo layout](#repo-layout)
-3. [Part 1 — Create your Telegram bot](#part-1--create-your-telegram-bot)
-4. [Part 2 — Set up Google Sheets, the API key, the service account, and Apps Script](#part-2--set-up-google-sheets-the-api-key-the-service-account-and-apps-script)
-5. [Part 3 — Import and configure the n8n workflow](#part-3--import-and-configure-the-n8n-workflow)
-6. [Part 4 — Run the dashboard in Docker](#part-4--run-the-dashboard-in-docker)
-7. [Part 5 — SMS auto-capture with MacroDroid (⚠️ Android only)](#part-5--sms-auto-capture-with-macrodroid-️-android-only)
-8. [Using the bot day-to-day](#using-the-bot-day-to-day)
-9. [Architecture](#architecture)
-10. [Troubleshooting](#troubleshooting)
+2. [🌐 Networking — n8n needs a real public HTTPS domain](#-networking--n8n-needs-a-real-public-https-domain)
+3. [Repo layout](#repo-layout)
+4. [Part 1 — Create your Telegram bot](#part-1--create-your-telegram-bot)
+5. [Part 2 — Set up Google Sheets, the API key, the service account, and Apps Script](#part-2--set-up-google-sheets-the-api-key-the-service-account-and-apps-script)
+6. [Part 3 — Import and configure the n8n workflow](#part-3--import-and-configure-the-n8n-workflow)
+7. [Part 4 — Run the dashboard in Docker](#part-4--run-the-dashboard-in-docker)
+8. [Part 5 — SMS auto-capture with MacroDroid (⚠️ Android only)](#part-5--sms-auto-capture-with-macrodroid-️-android-only)
+9. [Using the bot day-to-day](#using-the-bot-day-to-day)
+10. [Architecture](#architecture)
+11. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -57,6 +58,23 @@ This repo is **public** and contains **no real credentials** — every ID/key yo
 | Telegram Bot Token | n8n credential (not in any file) | From @BotFather, stored only in n8n's encrypted credential store |
 
 One important consequence: because the dashboard reads the sheet with a plain API key (not a login), **your Google Sheet has to be link-shared** for it to work (Part 2 explains this). That means the Sheet's URL itself is effectively a secret too — don't paste it into chats, tickets, or public repos.
+
+---
+
+## 🌐 Networking — n8n needs a real public HTTPS domain
+
+Read this before you set anything up — it decides where you can host n8n at all.
+
+Both the Telegram bot and the SMS auto-capture webhook depend on **outside services reaching your n8n instance over the public internet**. If that path doesn't exist, the workflow doesn't error loudly — it just never receives anything, which is a confusing way to discover it.
+
+- **Telegram requires HTTPS with a valid, non-self-signed certificate**, on port `443`, `80`, `88`, or `8443`. When you activate the workflow, n8n registers your bot's webhook URL with Telegram's servers (`setWebhook`) — Telegram then calls that URL directly from the public internet every time someone messages your bot. If n8n isn't reachable there, Telegram silently can't deliver anything and your bot never responds.
+- **⚠️ Tailscale and MagicDNS will NOT work for this.** If n8n only has a Tailscale IP (`100.x.x.x`) or a MagicDNS/tailnet hostname (e.g. `n8n.tailXXXX.ts.net` without also exposing it publicly), that address only resolves and routes for devices on your own tailnet. Telegram's servers are not on your tailnet and have no way to reach it — `setWebhook` will fail outright, or silently point at an address nothing external can call. This is a common trap if you're already running other self-hosted services behind Tailscale and assume n8n can piggyback on the same setup — it can't, for the Telegram-facing parts.
+  - The same reachability requirement applies to the `📩 SMS Webhook` node: MacroDroid on your phone needs to reach it over the internet too, unless your phone is joined to the same tailnet as n8n (in which case *only* the SMS piece could work over Tailscale — Telegram still needs a real public domain regardless).
+- You need an actual domain name pointed at n8n with a valid TLS certificate in front of it. Common ways to get there:
+  - A reverse proxy (nginx, Caddy, Traefik) with a Let's Encrypt certificate.
+  - A **Cloudflare Tunnel** (`cloudflared`) pointing a domain at n8n — no port forwarding or public IP needed. This is how our own instance is exposed.
+  - **n8n Cloud**, which gives you a public HTTPS URL out of the box.
+- Before activating the workflow, make sure n8n knows its own public URL — set the `WEBHOOK_URL` (or `N8N_HOST` / `N8N_PROTOCOL` / `N8N_PORT`, depending on your setup) environment variable to your real domain. If this is left as `localhost` or a Tailscale address, the Telegram Trigger and Webhook nodes will register the wrong URL even if the domain itself is otherwise reachable.
 
 ---
 
@@ -198,7 +216,7 @@ This is the longest part, but you only do it once. There are four things to crea
 4. **Action**: tap **+** → category **Connectivity** → **HTTP Request**.
 5. Configure the HTTP Request action:
    - **Method**: `POST`
-   - **URL**: your n8n workflow's **production** webhook URL — from the `📩 SMS Webhook` node in n8n, copy the **Production URL** (it looks like `https://your-n8n-domain.com/webhook/sms-expense`). Do **not** use the `webhook-test` URL — that one only fires once for manual testing in the n8n editor and stops working after.
+   - **URL**: your n8n workflow's **production** webhook URL — from the `📩 SMS Webhook` node in n8n, copy the **Production URL** (it looks like `https://your-n8n-domain.com/webhook/sms-expense`). Do **not** use the `webhook-test` URL — that one only fires once for manual testing in the n8n editor and stops working after. This has to be a real public HTTPS URL your phone can reach over mobile data/Wi-Fi — see [Networking](#-networking--n8n-needs-a-real-public-https-domain) if n8n is only reachable over Tailscale.
    - **Content-Type header**: `application/json`
    - **Body / Data** — enter exactly this:
      ```json
