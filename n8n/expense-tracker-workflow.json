@@ -1071,7 +1071,7 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "id": "={{ $('⚙️ Parse SMS Response').item.json.id }}",
+            "id": "={{ $('📊 Save Pending Expense').item.json.id }}",
             "telegram_message_id": "={{ $json.message_id }}"
           },
           "matchingColumns": [
